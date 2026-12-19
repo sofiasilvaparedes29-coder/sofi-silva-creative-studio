@@ -1,0 +1,88 @@
+---
+/*
+  GADGET 02 · Tarjeta de producto o servicio
+  Foto grande, nombre, precio, descripción y un botón que abre WhatsApp con ESE producto ya escrito.
+  Tu sitio es el catálogo; WhatsApp cierra la venta.
+
+  Uso (varias tarjetas en una cuadrícula):
+    import TarjetaProducto from "../components/gadgets/TarjetaProducto.astro";
+    <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <TarjetaProducto
+        imagen="/productos/cafe.jpg"
+        alt="Bolsa de café de 500 g"
+        nombre="Café de altura 500 g"
+        descripcion="Tostado medio, notas de chocolate."
+        precio="$12"
+        numero="593991234567"
+      />
+    </div>
+
+  imagen: la foto va en la carpeta public/ (ej. public/productos/cafe.jpg -> "/productos/cafe.jpg").
+  Vertical se ve mejor (ej. 1200 x 1500 px).
+  etiqueta: opcional, un texto corto sobre la foto ("Nuevo", "Más vendido").
+  mensaje: opcional. Si no lo pones, se escribe solo: "Hola, me interesa: <nombre> (<precio>)".
+*/
+
+interface Props {
+  imagen: string;
+  alt: string;
+  nombre: string;
+  descripcion?: string;
+  precio?: string;
+  etiqueta?: string;
+  numero: string;
+  mensaje?: string;
+  textoBoton?: string;
+}
+
+const {
+  imagen,
+  alt,
+  nombre,
+  descripcion,
+  precio,
+  etiqueta,
+  numero,
+  mensaje = `Hola, me interesa: ${nombre}${precio ? ` (${precio})` : ""}`,
+  textoBoton = "Pedir por WhatsApp",
+} = Astro.props;
+const enlace = `https://wa.me/${numero.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje)}`;
+---
+
+<article class="group flex flex-col">
+  <div class="rounded-marca bg-superficie relative overflow-hidden">
+    <img
+      src={imagen}
+      alt={alt}
+      loading="lazy"
+      class="aspect-[4/5] w-full object-cover transition duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+    />
+    {
+      etiqueta && (
+        <span class="rounded-marca bg-fondo text-texto absolute top-4 left-4 px-3 py-1 text-sm font-bold">
+          {etiqueta}
+        </span>
+      )
+    }
+  </div>
+  <div class="mt-5 flex items-baseline justify-between gap-4">
+    <h3 class="text-xl font-bold tracking-tight">{nombre}</h3>
+    {precio && <p class="shrink-0 text-xl font-bold">{precio}</p>}
+  </div>
+  {descripcion && <p class="text-texto-suave mt-1">{descripcion}</p>}
+  <!-- mt-auto: el botón queda siempre abajo, alineado con el de las otras tarjetas -->
+  <div class="mt-auto pt-5">
+    <a
+      href={enlace}
+      target="_blank"
+      rel="noopener"
+      class="rounded-marca bg-marca text-marca-contraste borde-marca flex items-center justify-between gap-3 px-5 py-3 font-bold transition hover:opacity-85 motion-reduce:transition-none"
+    >
+      {textoBoton}
+      <span
+        aria-hidden="true"
+        class="transition group-hover:translate-x-1 motion-reduce:transition-none">→</span
+      >
+    </a>
+  </div>
+</article>

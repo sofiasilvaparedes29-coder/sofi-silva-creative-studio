@@ -1,0 +1,49 @@
+---
+/*
+  GADGET 03 · Barra fija en celular
+  Una barra abajo de la pantalla, solo en celular, con UNA acción principal
+  (agendar, pedir, llamar). No desaparece al bajar. Desde tablet no se muestra.
+
+  Uso (una vez por página, o en el Layout):
+    import BarraFija from "../components/gadgets/BarraFija.astro";
+    <BarraFija texto="Agendar una cita" href="https://wa.me/593991234567" detalle="Respuesta en minutos" />
+
+  href: cualquier enlace que funcione: WhatsApp, tel:+593991234567, mailto:..., o "#contacto".
+  La página deja espacio abajo para que la barra no tape el pie de página.
+  Si usas también el WhatsApp flotante (gadget 01), en celular se tapan: usa uno u otro.
+*/
+
+interface Props {
+  texto: string;
+  href: string;
+  detalle?: string; // texto pequeño a la izquierda (opcional)
+}
+
+const { texto, href, detalle } = Astro.props;
+const externo = href.startsWith("http");
+---
+
+<div
+  class="barra-fija border-borde bg-fondo fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t px-4 py-3 md:hidden"
+>
+  {detalle && <p class="text-texto-suave flex-1 text-sm leading-tight">{detalle}</p>}
+  <a
+    href={href}
+    target={externo ? "_blank" : undefined}
+    rel={externo ? "noopener" : undefined}
+    class:list={[
+      "rounded-marca bg-marca text-marca-contraste borde-marca inline-flex items-center justify-center px-5 py-3 font-bold",
+      !detalle && "flex-1",
+    ]}
+  >
+    {texto}
+  </a>
+</div>
+
+<style is:global>
+  @media (width < 48rem) {
+    body:has(.barra-fija) {
+      padding-bottom: 5rem;
+    }
+  }
+</style>

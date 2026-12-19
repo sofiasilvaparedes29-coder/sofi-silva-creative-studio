@@ -1,0 +1,159 @@
+---
+/*
+  GADGET 05 · Galería estilo Instagram
+  Cuadrícula de fotos cuadradas con tu usuario y un botón para seguirte.
+  No se conecta a Instagram: tú eliges las fotos.
+  Al hacer clic en una foto, se abre en grande al frente, con un botón "Ver en Instagram".
+  Se pasa con las flechas (en pantalla o del teclado) y se cierra con X, con Esc o haciendo clic afuera.
+
+  Uso:
+    import GaleriaInstagram from "../components/gadgets/GaleriaInstagram.astro";
+    <GaleriaInstagram
+      usuario="mimarca"
+      fotos={[
+        { imagen: "/instagram/1.jpg", alt: "Mesa con café y postres", enlace: "https://www.instagram.com/p/XXXX/" },
+        { imagen: "/instagram/2.jpg", alt: "Barista preparando un capuchino" },
+      ]}
+    />
+
+  usuario: sin la @. Las fotos van en public/ (cuadradas se ven mejor). Usa 3, 6 o 9.
+  enlace: opcional, la publicación de esa foto; si no lo pones, "Ver en Instagram" abre tu perfil.
+*/
+
+interface Foto {
+  imagen: string;
+  alt: string;
+  enlace?: string;
+}
+
+interface Props {
+  usuario: string;
+  fotos: Foto[];
+}
+
+const { usuario, fotos } = Astro.props;
+const perfil = `https://www.instagram.com/${usuario.replace("@", "")}/`;
+---
+
+<div class="galeria-instagram">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <p class="text-xl font-bold">@{usuario.replace("@", "")}</p>
+    <a
+      href={perfil}
+      target="_blank"
+      rel="noopener"
+      class="rounded-marca bg-marca text-marca-contraste borde-marca inline-flex items-center px-5 py-3 font-bold transition hover:opacity-85 motion-reduce:transition-none"
+    >
+      Seguir en Instagram
+    </a>
+  </div>
+  <ul class="grid grid-cols-3 gap-1 sm:gap-2" data-revelar-cascada>
+    {
+      fotos.map((f) => (
+        <li>
+          <button
+            type="button"
+            class="galeria-abrir group rounded-marca relative block w-full cursor-zoom-in overflow-hidden"
+            data-imagen={f.imagen}
+            data-alt={f.alt}
+            data-enlace={f.enlace ?? perfil}
+            aria-label={`Ampliar: ${f.alt}`}
+          >
+            <img
+              src={f.imagen}
+              alt={f.alt}
+              loading="lazy"
+              class="aspect-square w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+            />
+            <span class="bg-fondo absolute inset-0 opacity-0 transition group-hover:opacity-40 motion-reduce:transition-none" />
+            <span
+              aria-hidden="true"
+              class="text-texto absolute inset-0 flex items-center justify-center text-4xl font-bold opacity-0 transition group-hover:opacity-100 motion-reduce:transition-none"
+            >
+              +
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog
+    class="visor bg-fondo/95 text-texto m-0 h-dvh max-h-none w-screen max-w-none p-0 backdrop:bg-transparent"
+    aria-label="Foto ampliada"
+  >
+    <div class="flex h-full flex-col items-center justify-center gap-4 px-16 py-6">
+      <img class="visor-img rounded-marca max-h-[75dvh] max-w-full object-contain" src="" alt="" />
+      <a
+        class="visor-enlace rounded-marca bg-marca text-marca-contraste borde-marca inline-flex items-center px-5 py-3 font-bold"
+        href={perfil}
+        target="_blank"
+        rel="noopener"
+      >
+        Ver en Instagram
+      </a>
+    </div>
+    <button
+      type="button"
+      class="visor-cerrar rounded-marca bg-marca text-marca-contraste borde-marca fixed top-4 right-4 px-4 py-2 font-bold"
+      aria-label="Cerrar"
+    >
+      ✕
+    </button>
+    <button
+      type="button"
+      class="visor-anterior rounded-marca bg-superficie text-texto borde-marca fixed top-1/2 left-2 -translate-y-1/2 px-3 py-2 font-bold"
+      aria-label="Foto anterior"
+    >
+      ←
+    </button>
+    <button
+      type="button"
+      class="visor-siguiente rounded-marca bg-superficie text-texto borde-marca fixed top-1/2 right-2 -translate-y-1/2 px-3 py-2 font-bold"
+      aria-label="Foto siguiente"
+    >
+      →
+    </button>
+  </dialog>
+</div>
+
+<style is:global>
+  html:has(dialog.visor[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".galeria-instagram").forEach((galeria) => {
+    const visor = galeria.querySelector<HTMLDialogElement>("dialog.visor");
+    const imagen = visor?.querySelector<HTMLImageElement>(".visor-img");
+    const enlace = visor?.querySelector<HTMLAnchorElement>(".visor-enlace");
+    const fotos = Array.from(galeria.querySelectorAll<HTMLButtonElement>(".galeria-abrir"));
+    if (!visor || !imagen || !enlace) return;
+
+    let actual = 0;
+    const mostrar = (i: number) => {
+      actual = (i + fotos.length) % fotos.length;
+      const f = fotos[actual].dataset;
+      imagen.src = f.imagen ?? "";
+      imagen.alt = f.alt ?? "";
+      enlace.href = f.enlace ?? enlace.href;
+    };
+    fotos.forEach((boton, i) => {
+      boton.addEventListener("click", () => {
+        mostrar(i);
+        visor.showModal();
+      });
+    });
+    visor.querySelector(".visor-cerrar")?.addEventListener("click", () => visor.close());
+    visor.querySelector(".visor-anterior")?.addEventListener("click", () => mostrar(actual - 1));
+    visor.querySelector(".visor-siguiente")?.addEventListener("click", () => mostrar(actual + 1));
+    visor.addEventListener("click", (e) => {
+      if (e.target === visor || (e.target as HTMLElement).classList.contains("flex")) visor.close();
+    });
+    visor.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") mostrar(actual - 1);
+      if (e.key === "ArrowRight") mostrar(actual + 1);
+    });
+  });
+</script>

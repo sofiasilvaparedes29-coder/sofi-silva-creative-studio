@@ -1,0 +1,92 @@
+---
+/*
+  GADGET 11 · Texto que se escribe
+  Un texto enorme que ocupa toda la pantalla y se escribe letra por letra, rápido,
+  con un cursor del color de tu marca. Con varias frases, borra y escribe la siguiente.
+  Si el visitante pidió menos movimiento, o en sitio.ts animacion es "ninguna",
+  se muestra la primera frase completa, quieta.
+
+  Uso (ideal como portada, arriba de todo en la página):
+    import TextoEscrito from "../components/gadgets/TextoEscrito.astro";
+    <TextoEscrito frases={["Hacemos sitios web.", "Rápidos.", "Que venden."]} />
+
+  frases: una o varias. Cortas se ven mejor (menos de 30 letras).
+  velocidad: opcional, milisegundos por letra (35 por defecto; más bajo = más rápido).
+  titulo: opcional, true si este texto es el título principal (h1) de la página.
+*/
+
+interface Props {
+  frases: string[];
+  velocidad?: number;
+  titulo?: boolean;
+}
+
+const { frases, velocidad = 35, titulo = false } = Astro.props;
+const Etiqueta = titulo ? "h1" : "p";
+---
+
+<div
+  class="texto-escrito flex min-h-dvh items-center"
+  data-frases={JSON.stringify(frases)}
+  data-velocidad={velocidad}
+>
+  <Etiqueta
+    class="font-titulos mx-auto w-full max-w-[96vw] text-[clamp(3rem,13vw,13rem)] leading-[0.9] font-bold tracking-tight break-words"
+  >
+    <span class="sr-only">{frases.join(" ")}</span>
+    <span aria-hidden="true">
+      <span class="escrito-texto">{frases[0]}</span><span
+        class="escrito-cursor bg-marca ml-[0.05em] inline-block h-[0.8em] w-[0.12em] translate-y-[0.08em]"
+      ></span>
+    </span>
+  </Etiqueta>
+</div>
+
+<style>
+  .escrito-cursor {
+    animation: parpadeo 0.9s steps(1) infinite;
+  }
+  @keyframes parpadeo {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .escrito-cursor {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const quieto =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.animacion === "ninguna";
+
+  document.querySelectorAll<HTMLElement>(".texto-escrito").forEach((caja) => {
+    const salida = caja.querySelector<HTMLElement>(".escrito-texto");
+    const frases: string[] = JSON.parse(caja.dataset.frases ?? "[]");
+    const velocidad = Number(caja.dataset.velocidad) || 35;
+    if (!salida || quieto || frases.length === 0) return;
+
+    const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const ciclo = async () => {
+      for (let i = 0; ; i = (i + 1) % frases.length) {
+        const frase = frases[i];
+        for (let n = 1; n <= frase.length; n++) {
+          salida.textContent = frase.slice(0, n);
+          await esperar(velocidad);
+        }
+        if (frases.length === 1) return;
+        await esperar(1400);
+        for (let n = frase.length - 1; n >= 0; n--) {
+          salida.textContent = frase.slice(0, n);
+          await esperar(velocidad / 2);
+        }
+        await esperar(250);
+      }
+    };
+    salida.textContent = "";
+    ciclo();
+  });
+</script>

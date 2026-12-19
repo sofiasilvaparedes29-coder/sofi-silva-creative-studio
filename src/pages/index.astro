@@ -10,6 +10,11 @@ import SobreMi from "../components/SobreMi.astro";
 import Servicios from "../components/Servicios.astro";
 import Portafolio from "../components/Portafolio.astro";
 import Contacto from "../components/Contacto.astro";
+import TarjetaProducto from "../components/gadgets/TarjetaProducto.astro";
+import Testimonios from "../components/gadgets/Testimonios.astro";
+import GaleriaInstagram from "../components/gadgets/GaleriaInstagram.astro";
+import UbicacionHorario from "../components/gadgets/UbicacionHorario.astro";
+import BarraFija from "../components/gadgets/BarraFija.astro";
 ---
 
 <<Layout
@@ -21,4 +26,52 @@ import Contacto from "../components/Contacto.astro";
   <Servicios />
   <Portafolio />
   <Contacto />
+  <section class="mx-auto w-full max-w-5xl px-4 py-16">
+    <TarjetaProducto
+      imagen="/productos/producto-1.jpg"
+      alt="Diseño creativo"
+      nombre="Diseño de identidad visual"
+      descripcion="Creamos una identidad visual única para tu marca."
+      precio="$120"
+      etiqueta="Servicio destacado"
+      numero="593991234567"
+    />
+  </section>
+  <Testimonios
+    lista={[
+      {
+        texto:
+          "La identidad visual quedó increíble. Ahora nuestra marca tiene una imagen más profesional.",
+        nombre: "Proyecto de branding",
+        detalle: "Identidad visual",
+      },
+      {
+        texto: "La estrategia de contenido nos ayudó a organizar mejor nuestras publicaciones.",
+        nombre: "Proyecto de redes",
+        detalle: "Marketing digital",
+      },
+      {
+        texto:
+          "Los diseños transmiten exactamente la personalidad que buscábamos para nuestra marca.",
+        nombre: "Proyecto creativo",
+        detalle: "Diseño gráfico",
+      },
+    ]}
+  />
+  <GaleriaInstagram
+    usuario="sofisilvacreative"
+    fotos={[
+      { imagen: "/instagram/1.jpg", alt: "Contenido de Instagram 1" },
+      { imagen: "/instagram/2.jpg", alt: "Contenido de Instagram 2" },
+      { imagen: "/instagram/3.jpg", alt: "Contenido de Instagram 3" },
+      { imagen: "/instagram/4.jpg", alt: "Contenido de Instagram 4" },
+      { imagen: "/instagram/5.jpg", alt: "Contenido de Instagram 5" },
+      { imagen: "/instagram/6.jpg", alt: "Contenido de Instagram 6" },
+    ]}
+  />
+  <BarraFija
+    texto="Agendar una cita"
+    href="https://wa.me/593991234567"
+    detalle="Respuesta en minutos"
+  />
 </Layout>

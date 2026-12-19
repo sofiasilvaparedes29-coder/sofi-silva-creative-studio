@@ -1,0 +1,198 @@
+---
+/*
+  GADGET 09 · Galería que se arrastra
+  Fila de imágenes que se desliza con el dedo, con el mouse (arrastrando)
+  o con los botones de flecha. Cada imagen se acomoda sola al soltar.
+  Al hacer clic en una foto, se abre en grande al frente: se pasa con las flechas
+  (en pantalla o del teclado) y se cierra con X, con Esc o haciendo clic afuera.
+
+  Uso:
+    import GaleriaArrastre from "../components/gadgets/GaleriaArrastre.astro";
+    <GaleriaArrastre
+      fotos={[
+        { imagen: "/trabajos/1.jpg", alt: "Sesión de fotos en el parque", texto: "Sesiones al parque" },
+        { imagen: "/trabajos/2.jpg", alt: "Retrato de estudio" },
+      ]}
+    />
+
+  Las fotos van en public/. Del mismo tamaño se ven mejor (ej. 1200 x 900 px).
+  titulo: opcional, nombre de la galería para lectores de pantalla (no se ve).
+*/
+
+interface Foto {
+  imagen: string;
+  alt: string;
+  texto?: string;
+}
+
+interface Props {
+  titulo?: string;
+  fotos: Foto[];
+}
+
+const { titulo = "Galería de fotos", fotos } = Astro.props;
+---
+
+<div class="galeria-arrastre">
+  <ul
+    class="galeria-pista flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden pb-4 select-none"
+    tabindex="0"
+    data-revelar-cascada
+    aria-label={titulo}
+  >
+    {
+      fotos.map((f, i) => (
+        <li class="w-[85%] shrink-0 snap-start sm:w-[60%] lg:w-[42%]">
+          <button
+            type="button"
+            class="galeria-abrir group rounded-marca block w-full cursor-zoom-in overflow-hidden"
+            data-indice={i}
+            data-imagen={f.imagen}
+            data-alt={f.alt}
+            data-texto={f.texto ?? ""}
+            aria-label={`Ampliar: ${f.alt}`}
+          >
+            <img
+              src={f.imagen}
+              alt={f.alt}
+              loading="lazy"
+              draggable="false"
+              class="aspect-[4/3] w-full object-cover transition duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+            />
+          </button>
+          {f.texto && <p class="mt-3 text-lg font-bold tracking-tight">{f.texto}</p>}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-4 flex justify-end gap-2">
+    <button
+      type="button"
+      class="galeria-anterior rounded-marca bg-superficie text-texto borde-marca px-4 py-2 font-bold"
+      aria-label="Anterior"
+    >
+      ←
+    </button>
+    <button
+      type="button"
+      class="galeria-siguiente rounded-marca bg-marca text-marca-contraste borde-marca px-4 py-2 font-bold"
+      aria-label="Siguiente"
+    >
+      →
+    </button>
+  </div>
+
+  <dialog
+    class="visor bg-fondo/95 text-texto m-0 h-dvh max-h-none w-screen max-w-none p-0 backdrop:bg-transparent"
+    aria-label="Foto ampliada"
+  >
+    <div class="flex h-full flex-col items-center justify-center gap-3 px-16 py-6">
+      <img class="visor-img rounded-marca max-h-[80dvh] max-w-full object-contain" src="" alt="" />
+      <p class="visor-texto text-center font-bold"></p>
+    </div>
+    <button
+      type="button"
+      class="visor-cerrar rounded-marca bg-marca text-marca-contraste borde-marca fixed top-4 right-4 px-4 py-2 font-bold"
+      aria-label="Cerrar"
+    >
+      ✕
+    </button>
+    <button
+      type="button"
+      class="visor-anterior rounded-marca bg-superficie text-texto borde-marca fixed top-1/2 left-2 -translate-y-1/2 px-3 py-2 font-bold"
+      aria-label="Foto anterior"
+    >
+      ←
+    </button>
+    <button
+      type="button"
+      class="visor-siguiente rounded-marca bg-superficie text-texto borde-marca fixed top-1/2 right-2 -translate-y-1/2 px-3 py-2 font-bold"
+      aria-label="Foto siguiente"
+    >
+      →
+    </button>
+  </dialog>
+</div>
+
+<style is:global>
+  html:has(dialog.visor[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".galeria-arrastre").forEach((galeria) => {
+    const pista = galeria.querySelector<HTMLElement>(".galeria-pista");
+    const visor = galeria.querySelector<HTMLDialogElement>("dialog.visor");
+    const imagen = visor?.querySelector<HTMLImageElement>(".visor-img");
+    const texto = visor?.querySelector<HTMLElement>(".visor-texto");
+    const fotos = Array.from(galeria.querySelectorAll<HTMLButtonElement>(".galeria-abrir"));
+    if (!pista || !visor || !imagen || !texto) return;
+    const suave = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const paso = () => (pista.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
+
+    galeria.querySelector(".galeria-anterior")?.addEventListener("click", () => {
+      pista.scrollBy({ left: -paso(), behavior: suave });
+    });
+    galeria.querySelector(".galeria-siguiente")?.addEventListener("click", () => {
+      pista.scrollBy({ left: paso(), behavior: suave });
+    });
+
+    // Arrastrar con el mouse (con el dedo ya funciona solo).
+    let arrastrando = false;
+    let movido = false;
+    let inicioX = 0;
+    let inicioScroll = 0;
+    pista.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") return;
+      arrastrando = true;
+      movido = false;
+      inicioX = e.clientX;
+      inicioScroll = pista.scrollLeft;
+      pista.style.scrollSnapType = "none";
+      pista.classList.replace("cursor-grab", "cursor-grabbing");
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!arrastrando) return;
+      if (Math.abs(e.clientX - inicioX) > 5) movido = true;
+      pista.scrollLeft = inicioScroll - (e.clientX - inicioX);
+    });
+    window.addEventListener("pointerup", () => {
+      if (!arrastrando) return;
+      arrastrando = false;
+      pista.style.scrollSnapType = "";
+      pista.classList.replace("cursor-grabbing", "cursor-grab");
+    });
+
+    // Foto ampliada al frente.
+    let actual = 0;
+    const mostrar = (i: number) => {
+      actual = (i + fotos.length) % fotos.length;
+      const f = fotos[actual].dataset;
+      imagen.src = f.imagen ?? "";
+      imagen.alt = f.alt ?? "";
+      texto.textContent = f.texto ?? "";
+    };
+    fotos.forEach((boton, i) => {
+      boton.addEventListener("click", (e) => {
+        if (movido) {
+          e.preventDefault();
+          movido = false;
+          return;
+        }
+        mostrar(i);
+        visor.showModal();
+      });
+    });
+    visor.querySelector(".visor-cerrar")?.addEventListener("click", () => visor.close());
+    visor.querySelector(".visor-anterior")?.addEventListener("click", () => mostrar(actual - 1));
+    visor.querySelector(".visor-siguiente")?.addEventListener("click", () => mostrar(actual + 1));
+    visor.addEventListener("click", (e) => {
+      if (e.target === visor || (e.target as HTMLElement).classList.contains("flex")) visor.close();
+    });
+    visor.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") mostrar(actual - 1);
+      if (e.key === "ArrowRight") mostrar(actual + 1);
+    });
+  });
+</script>

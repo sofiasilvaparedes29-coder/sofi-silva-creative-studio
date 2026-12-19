@@ -13,3 +13,4 @@
 - Creación de imagen Open Graph de 1200 x 630 px.
 - Optimización de archivos para cumplir los límites de GitHub.
 - Verificación de compilación mediante npm run verificar.
+- Corrección de metadatos Open Graph y validación final del proyecto.
