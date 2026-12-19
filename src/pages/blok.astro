@@ -1,0 +1,98 @@
+---
+import Layout from "../layouts/Layout.astro";
+import TarjetaProducto from "../components/gadgets/TarjetaProducto.astro";
+import BarraFija from "../components/gadgets/BarraFija.astro";
+import Testimonios from "../components/gadgets/Testimonios.astro";
+import UbicacionHorario from "../components/gadgets/UbicacionHorario.astro";
+---
+
+<Layout
+  title="BLOK | Gadgets"
+  description="Conoce BLOK, explora nuestros productos y descubre nuestra marca."
+>
+  <main class="min-h-screen bg-[#F5EFE6] p-6">
+    <section class="mx-auto max-w-6xl py-12">
+      <p class="font-bold tracking-widest text-[#650014] uppercase">
+        BLOK · Experiencia interactiva
+      </p>
+
+      <h1 class="text-black mt-4 text-5xl font-bold">Descubre BLOK</h1>
+
+      <p class="text-gray-700 mt-4 max-w-2xl text-lg">
+        Conoce nuestra marca, explora nuestros productos y descubre todo lo que tenemos para ti.
+      </p>
+
+      <div class="mt-12 space-y-16">
+        <section>
+          <h2 class="mb-6 text-3xl font-bold">Nuestros productos</h2>
+          <div class="grid gap-6 md:grid-cols-3">
+            <TarjetaProducto
+              imagen="/productos/producto-1.jpg"
+              alt="Diseño gráfico BLOK uno"
+              nombre="BLOK Red"
+              descripcion="Una propuesta visual audaz y moderna."
+              precio="$12"
+              numero="593998704462"
+            />
+            <TarjetaProducto
+              imagen="/productos/producto-2.jpg"
+              alt="Diseño gráfico BLOK dos"
+              nombre="BLOK Blue"
+              descripcion="Diseño minimalista con personalidad."
+              precio="$15"
+              numero="593998704462"
+            />
+            <TarjetaProducto
+              imagen="/productos/producto-3.jpg"
+              alt="Diseño gráfico BLOK tres"
+              nombre="BLOK Classic"
+              descripcion="Una combinación de color y estilo."
+              precio="$18"
+              numero="593998704462"
+            />
+          </div>
+        </section>
+
+        <section>
+          <h2 class="mb-6 text-3xl font-bold">Lo que dicen nuestros clientes</h2>
+          <Testimonios
+            lista={[
+              {
+                texto: "Me encantó la propuesta visual y la atención.",
+                nombre: "Ana Torres",
+                detalle: "Quito",
+              },
+              {
+                texto: "Una experiencia diferente y muy creativa.",
+                nombre: "Luis Mena",
+                detalle: "Cliente BLOK",
+              },
+              {
+                texto: "Diseños modernos y excelente servicio.",
+                nombre: "María López",
+                detalle: "Cliente BLOK",
+              },
+            ]}
+          />
+        </section>
+
+        <section>
+          <h2 class="mb-6 text-3xl font-bold">Visítanos</h2>
+          <UbicacionHorario
+            direccion="Av. Amazonas y Colón, Quito"
+            horario={[
+              { texto: "Lunes a viernes", dias: [1, 2, 3, 4, 5], abre: "09:00", cierra: "18:00" },
+              { texto: "Sábado", dias: [6], abre: "10:00", cierra: "14:00" },
+            ]}
+          />
+        </section>
+      </div>
+    </section>
+  </main>
+  <BarraFija
+    texto="Pedir por WhatsApp"
+    href="https://wa.me/593998704462"
+    detalle="Atención directa"
+  />
+  <div class="h-16 md:hidden"></div>
+</Layout>
