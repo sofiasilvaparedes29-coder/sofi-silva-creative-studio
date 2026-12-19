@@ -1,0 +1,24 @@
+---
+/*
+  Página de inicio (ruta "/").
+  Una página solo importa el Layout y ordena las secciones.
+  Para añadir una sección: créala en src/components/ e impórtala aquí.
+*/
+import Layout from "../layouts/Layout.astro";
+import Portada from "../components/Portada.astro";
+import SobreMi from "../components/SobreMi.astro";
+import Servicios from "../components/Servicios.astro";
+import Portafolio from "../components/Portafolio.astro";
+import Contacto from "../components/Contacto.astro";
+---
+
+<<Layout
+  title="Sofi Silva Creative Studio"
+  description="Estudio creativo de Sofi Silva. Estrategia, diseño y contenido digital."
+>
+  <Portada />
+  <SobreMi />
+  <Servicios />
+  <Portafolio />
+  <Contacto />
+</Layout>

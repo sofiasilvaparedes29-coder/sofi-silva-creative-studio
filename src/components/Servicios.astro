@@ -1,0 +1,88 @@
+---
+const servicios = [
+  {
+    numero: "01",
+    nombre: "Gestión de redes sociales",
+    descripcion: "Planificación, administración y crecimiento de marcas en plataformas digitales.",
+  },
+  {
+    numero: "02",
+    nombre: "Estrategia de contenido",
+    descripcion: "Ideas y estrategias para comunicar con intención y conectar con audiencias.",
+  },
+  {
+    numero: "03",
+    nombre: "Creación de contenido visual",
+    descripcion:
+      "Producción de fotografías y piezas visuales para comunicar la esencia de cada marca.",
+  },
+  {
+    numero: "04",
+    nombre: "Diseño de posts y carruseles",
+    descripcion: "Diseños creativos y coherentes con la identidad visual de cada proyecto.",
+  },
+  {
+    numero: "05",
+    nombre: "Edición de reels y videos",
+    descripcion: "Videos dinámicos y atractivos para contar historias en formato audiovisual.",
+  },
+  {
+    numero: "06",
+    nombre: "Branding e identidad visual",
+    descripcion: "Construcción de identidades visuales con personalidad y diferenciación.",
+  },
+  {
+    numero: "07",
+    nombre: "Asesorías para marcas personales",
+    descripcion:
+      "Orientación creativa y estratégica para desarrollar una presencia digital auténtica.",
+  },
+];
+---
+
+<section id="servicios" class="bg-hueso py-24">
+  <div class="mx-auto max-w-7xl px-6">
+    <div class="mb-16 flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="mb-5 font-sans text-xs font-semibold tracking-[0.3em] text-gris-600 uppercase">
+          What I can do for you
+        </p>
+        <h2 class="font-heading text-6xl leading-none text-tinta uppercase md:text-8xl">
+          Mis <span class="text-gris-600">servicios.</span>
+        </h2>
+      </div>
+      <p class="max-w-xs font-sans text-sm leading-relaxed text-tinta">
+        Soluciones creativas y estratégicas para construir marcas con identidad.
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {
+        servicios.map((servicio) => (
+          <article class="service-card group hover:!text-white border border-gris-200 bg-hueso-claro p-7 transition hover:bg-gris-600">
+            <div class="mb-8 flex items-center justify-between">
+              <span class="group-hover:text-white font-sans text-xs tracking-widest text-gris-600">
+                {servicio.numero}
+              </span>
+              <span class="group-hover:text-white text-2xl text-gris-600 transition">↗</span>
+            </div>
+            <h3 class="group-hover:text-white font-heading text-3xl leading-tight uppercase">
+              {servicio.nombre}
+            </h3>
+            <p class="group-hover:text-white mt-4 font-sans text-sm leading-relaxed">
+              {" "}
+              {servicio.descripcion}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+<style>
+  .service-card:hover h3,
+  .service-card:hover p,
+  .service-card:hover span {
+    color: #ffffff !important;
+  }
+</style>

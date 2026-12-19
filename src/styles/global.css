@@ -1,0 +1,127 @@
+/*
+  Hoja de estilos global.
+  Aquí viven las decisiones de diseño (tokens): tipografías, colores y sombras.
+  Los componentes NO definen colores propios: usan las clases que salen de aquí
+  (bg-hueso, text-tinta, bg-acento, font-mono, shadow-duro...).
+*/
+
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   1. Tipografías locales
+   Los archivos .woff2 están en public/fonts/. Para cambiar de fuente:
+   1) copia el nuevo .woff2 en public/fonts/
+   2) añade un @font-face como estos
+   3) cambia --font-sans o --font-mono en los tokens (abajo)
+   --------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+  font-weight: 300 700; /* fuente variable: todos los grosores en un archivo */
+  font-style: normal;
+  font-display: swap; /* muestra texto mientras la fuente carga */
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------
+   2. Tokens de diseño
+   Cada variable crea clases de Tailwind. Ejemplo:
+   --color-acento  ->  bg-acento, text-acento, border-acento
+   La paleta por defecto de Tailwind (blue-500, red-300...) está
+   desactivada a propósito: solo existen estos colores.
+   --------------------------------------------------------------- */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@theme {
+  --color-*: initial;
+
+  --color-hueso: #f5efe6; /* fondo principal */
+  --color-hueso-claro: #fffcf7; /* tarjetas y superficies */
+  --color-tinta: #111111; /* texto, bordes y sombras */
+  --color-gris-200: #c6b8ad;
+  --color-gris-400: #a39489;
+  --color-gris-600: #650014; /* texto secundario (contraste suficiente sobre hueso) */
+  --color-gris-800: #2b2020;
+  --color-acento: #8b0000; /* amarillo: solo para destacar */
+  --color-acento-oscuro: #650014;
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Anton", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Anton", sans-serif;
+  --shadow-duro: 6px 6px 0 0 #111111;
+  --shadow-duro-lg: 10px 10px 0 0 #111111;
+}
+
+/* ---------------------------------------------------------------
+   3. Estilos base (etiquetas HTML sin clases)
+   --------------------------------------------------------------- */
+
+@layer base {
+  html {
+    @apply bg-hueso font-sans text-tinta antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-acento text-tinta;
+  }
+
+  /* Foco visible para quien navega con teclado. No lo quites. */
+  :focus-visible {
+    outline: 3px solid var(--color-tinta);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Estado inicial de las animaciones (ver src/scripts/animaciones.ts).
+     La clase "animar" solo existe si hay JavaScript y el usuario no pidió
+     menos movimiento; sin ella, todo se ve normal. */
+  html.animar [data-revelar],
+  html.animar [data-revelar-cascada] > * {
+    opacity: 0;
+  }
+}
